@@ -2,8 +2,11 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Reporte de Criptomonedas v1.2.5</title>
+    <title>Reporte de Criptomonedas v1.3.0</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="./atg.js"></script>
+    <link rel="stylesheet" href="./atg.css">
     <script src="./cruce-numerico.js"></script>
     <style>
         body {
@@ -197,7 +200,7 @@
 </head>
 <body>
     <div class="header-info">
-        <h1 id="tituloReporte">Reporte de Criptomonedas v1.2.5</h1>
+        <h1 id="tituloReporte">Reporte de Criptomonedas v1.3.0</h1>
         <div class="user-info">
             <p>Usuario: <span id="currentUser"></span></p>
             <p>Fecha y Hora (UTC): <span id="currentDateTime"></span></p>
@@ -261,6 +264,7 @@
                 <select id="analysisSelect">
                     <option value="monteCarlo">Simulación Monte Carlo</option>
                     <option value="cruceNumerico">Cruce numérico: Secante / IQI / Regula Falsi</option>
+                    <option value="atg">Análisis geométrico · Giro y cobertura (ATG)</option>
                 </select>
                 <button type="button" id="ejecutarAnalisis">Ejecutar análisis</button>
             </div>
@@ -293,7 +297,8 @@
         </div>
     </div>
     <script>
-        const VERSION = '1.2.5';
+        const VERSION = '1.3.0';
+        // CHANGELOG v1.3.0 (2026-12-21): Panel ATG de giro, cobertura y antecedentes.
         // CHANGELOG v1.2.5 (2026-09-23): Penalización suave y continua de la asimetría según percentil de curtosis.
         // CHANGELOG v1.2.4 (2026-09-23): Índice de confianza 0–100 por volatilidad/curtosis y torsión normalizada basada en asimetría.
         // CHANGELOG v1.2.3 (2026-09-23): El reporte expresa velas en tiempo y detalla ventana de regresión, pronóstico a 1 paso y horizonte máximo de cruce.
@@ -365,6 +370,7 @@
             let sortOrder = 1;
             let sortColumn = null;
             let isMaximosMode = false;
+            let consultaATG = null;
             let datosRaw = []; // Variable global para almacenar datos de velas
             let currentTimeframe = '1h'; // Variable para almacenar el timeframe actual
             const lastPrices = {};
@@ -478,6 +484,7 @@
                 document.getElementById('currentDateTime').textContent = currentDateTime;
                 // Reset visual state: ninguna consulta reutiliza velas anteriores.
                 resetModoConsulta();
+                consultaATG = null;
                 resumenDiv.innerHTML = '';
                 datosRaw = [];
                 analysisGroup.style.display = 'none';
@@ -487,6 +494,7 @@
                 let par = parSelect.value;
                 const action = actionSelect.value;
                 const intervalo = intervalSelect.value;
+                const mercadoATG = marketSelect.value, inicioATG = Date.now();
                 
                 // Actualizar el timeframe actual
                 currentTimeframe = intervalo;
@@ -495,6 +503,7 @@
                     const tipoReporte = determinarTipoReporte(action);
                     const datos = await realizarConsulta(par, action, intervalo);
                     procesarDatos(datos, action, par);
+                    if (action === 'candles') consultaATG = {par, intervalo, mercadoATG, fecha: inicioATG};
                     actualizarTitulo(tipoReporte, par, intervalo, nuevoCodigoUnico, action, marketSelect.value);
                     ocultarCargando();
                     actualizarVisibilidadAnalisis(action);
@@ -1032,6 +1041,15 @@
 
                 if (tipo === 'monteCarlo') {
                     ejecutarMonteCarlo();
+                } else if (tipo === 'atg') {
+                    if (!consultaATG || consultaATG.par !== parSelect.value ||
+                        consultaATG.intervalo !== intervalSelect.value || consultaATG.mercadoATG !== marketSelect.value || !datosRaw.length) {
+                        return alert('Consultá las velas del par, mercado e intervalo seleccionados.');
+                    }
+                    try {
+                        if (!window.ATG) throw Error('Falta el módulo atg.js');
+                        ATG.run(datosRaw, consultaATG, resumenDiv, activarModoSimulacion);
+                    } catch (e) { alert(e.message); }
                 } else if (tipo === 'cruceNumerico') {
                     if (!window.CruceNumerico) {
                         alert('No se pudo cargar el módulo de cruce numérico.');

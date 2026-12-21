@@ -1,0 +1,32 @@
+#resumenContainer:has(.atg){padding:0;border:1px solid #d0dce8;box-shadow:none;background:#f4f7fa;overflow:hidden}
+.atg{font:15px/1.5 system-ui,sans-serif;color:#263f56;max-width:1150px;margin:auto;padding:clamp(10px,2vw,26px);font-variant-numeric:tabular-nums}
+.atg header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#112e46;color:white;border-radius:12px;padding:18px 22px;font-size:14px}
+.atg h2,.atg h3{margin:4px 0}
+.atg h2{font-size:26px}
+.atg header small{color:#8fe4d0;letter-spacing:2px;font-weight:bold}
+.atg-grid,.atg-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.atg-grid>div,.atg details{background:white;border:1px solid #dae3ed;border-radius:10px}
+.atg-grid>div{padding:14px;overflow-wrap:anywhere}
+.atg-grid small,.atg-grid span{display:block;font-size:13px;color:#475f75}
+.atg-grid strong{font-size:clamp(20px,2vw,27px);display:block;margin:4px 0}
+.atg-note{border-left:4px solid #177766;background:#e3f2ef;padding:12px 16px}
+.atg details{margin:7px 0}
+.atg summary{cursor:pointer;padding:12px 16px;font-weight:650}
+.atg details[open] summary{color:#00695c;border-bottom:1px solid #dae3ed}
+.atg details>div{padding:14px}
+.atg svg{display:block;max-width:780px;width:100%;margin:12px auto;font:12px system-ui;fill:#41576b}
+.atg-chip{display:inline-block;font-size:13px;padding:5px 8px;margin:2px;background:#eef3f8;border-radius:6px}
+.atg input,.atg button{padding:10px;font:inherit;border:1px solid #98adc1;border-radius:7px}
+.atg input{display:block;width:100%;box-sizing:border-box}
+.atg button{background:#105650;color:white;cursor:pointer;align-self:end}
+.atg button:disabled{opacity:.5;cursor:default}
+.atg [role=alert]{color:#a72032}
+@media(max-width:760px){
+body:has(#consultaForm){height:auto;min-height:100dvh}
+#consultaForm fieldset,#analysisGroup,#consultaForm select{min-width:0;max-width:100%;box-sizing:border-box;flex-wrap:wrap}
+body:has(#consultaForm) .header-info{flex-wrap:wrap;overflow-wrap:anywhere}
+body:has(#consultaForm) #mainPanel{overflow:visible}
+.atg-grid,.atg-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.atg-grid>div{padding:9px}
+.atg-grid strong{font-size:18px}
+}
